@@ -1,31 +1,40 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import { productService } from "../services/product.service";
+import type { IProduct } from "../types/product";
 
 const productController = (req: IncomingMessage, res: ServerResponse) => {
   const url = req.url;
   const method = req.method;
 
-  if (url === "/products" && method === "GET") {
-    // const products = [
-    //   {
-    //     "id": 1,
-    //     "name": "Headphone S321",
-    //     "price": 200,
-    //   },
-    //   {
-    //     "id": 2,
-    //     "name": "Headphone g22",
-    //     "price": 350,
-    //   },
-    // ];
+  const urlParams = url?.split("/");
 
-    const products = productService()
+  const id =
+    urlParams && urlParams[1] === "products" ? Number(urlParams[2]) : null;
+
+  //*   GET All Products
+  if (url === "/products" && method === "GET") {
+    const products = productService();
 
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
         message: "Unfortunately products found!! :(",
         data: products,
+      }),
+    );
+  }
+
+  //*   GET Single Product
+  else if (method === "GET" && id !== null) {
+    const products = productService();
+
+    const product = products.find((p: IProduct) => p.id === id);
+
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        message: "Unfortunately product found!! :(",
+        data: product,
       }),
     );
   }

@@ -39,8 +39,9 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       }),
     );
   }
-  //*   Post Product
-  else if (method === "POST" && url === "/products" ) {
+
+  //*   POST Product
+  else if (method === "POST" && url === "/products") {
     const body = await bodyParser(req);
     // console.log(body)
     const newProduct = {
@@ -61,6 +62,37 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       }),
     );
   }
+
+  //* PUT product
+  else if(method === "PUT" && id !== null){
+    const body = await bodyParser(req);
+    const products = productService();
+
+    const index = products.findIndex((p: IProduct) => p.id === id);
+
+    if(index < 0){
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            message: "Sad! product not found!! :(",
+          }),
+        );
+    }
+    console.log(products[index]);
+    
+    products[index] = [{id: products[index].id, ...body}]
+
+    createProduct(products)
+
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        message: "Yey! product successfully updated!! :(",
+        data: products[index],
+      }),
+    );
+  }
+
 };
 
 export default productController;

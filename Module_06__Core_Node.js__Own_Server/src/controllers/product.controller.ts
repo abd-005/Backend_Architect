@@ -19,7 +19,7 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
-        message: "Unfortunately products found!! :(",
+        message: "Unfortunately, products found!! :(",
         data: products,
       }),
     );
@@ -31,10 +31,19 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
 
     const product = products.find((p: IProduct) => p.id === id);
 
+    if (!product) {
+      res.writeHead(400, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          message: "Fortunately, product not found!! :(",
+        }),
+      );
+    }
+
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
-        message: "Unfortunately product found!! :(",
+        message: "Unfortunately, product found!! :(",
         data: product,
       }),
     );
@@ -64,24 +73,24 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
   }
 
   //* PUT product
-  else if(method === "PUT" && id !== null){
+  else if (method === "PUT" && id !== null) {
     const body = await bodyParser(req);
     const products = productService();
 
     const index = products.findIndex((p: IProduct) => p.id === id);
 
-    if(index < 0){
-        res.writeHead(400, { "content-type": "application/json" });
-        res.end(
-          JSON.stringify({
-            message: "Sad! product not found!! :(",
-          }),
-        );
+    if (index < 0) {
+      res.writeHead(400, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          message: "Sad! product not found!! :(",
+        }),
+      );
     }
-    
-    products[index] = [{id: products[index].id, ...body}]
 
-    createProduct(products)
+    products[index] = [{ id: products[index].id, ...body }];
+
+    createProduct(products);
 
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
@@ -93,23 +102,14 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
   }
 
   //* DELETE product
-  else if(method === "DELETE" && id !== null){
+  else if (method === "DELETE" && id !== null) {
     const products = productService();
 
     const index = products.findIndex((p: IProduct) => p.id === id);
 
-    if(index < 0){
-        res.writeHead(400, { "content-type": "application/json" });
-        res.end(
-          JSON.stringify({
-            message: "Sad! product not found!! :(",
-          }),
-        );
-    }
-    
     products.splice(index, 1);
 
-    createProduct(products)
+    createProduct(products);
 
     res.writeHead(200, { "content-type": "application/json" });
     res.end(
@@ -118,7 +118,6 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       }),
     );
   }
-
 };
 
 export default productController;

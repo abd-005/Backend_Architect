@@ -19,5 +19,5 @@ const server: Server = createServer(
 );
 
 server.listen(4000, () => {
-  console.log(`Server is no sleeping...`);
+  console.log(`Server is not sleeping...`);
 });

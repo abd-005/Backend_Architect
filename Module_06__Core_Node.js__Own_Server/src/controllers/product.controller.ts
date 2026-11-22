@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { productService } from "../services/product.service";
+import { createProduct, productService } from "../services/product.service";
 import type { IProduct } from "../types/product";
 import { bodyParser } from "../utils/parseBody";
 
@@ -40,15 +40,25 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
     );
   }
   //*   Post Product
-  else if (method === "Post") {
+  else if (method === "POST" && url === "/products" ) {
     const body = await bodyParser(req);
+    // console.log(body)
+    const newProduct = {
+      id: Date.now(),
+      ...body,
+    };
+
+    const products = productService(); // [{}, {}]
+    products.push(newProduct); // [{}, {}, {new}]
+
+    createProduct(products);
 
     res.writeHead(201, { "content-type": "application/json" });
     res.end(
       JSON.stringify({
-        message: "Damn! you posted a product!! :')",
-        
-    }),
+        message: "Damn! You've posted a product!! :')",
+        data: newProduct,
+      }),
     );
   }
 };

@@ -1,8 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "http";
 import { productService } from "../services/product.service";
 import type { IProduct } from "../types/product";
+import { bodyParser } from "../utils/parseBody";
 
-const productController = (req: IncomingMessage, res: ServerResponse) => {
+const productController = async (req: IncomingMessage, res: ServerResponse) => {
   const url = req.url;
   const method = req.method;
 
@@ -36,6 +37,18 @@ const productController = (req: IncomingMessage, res: ServerResponse) => {
         message: "Unfortunately product found!! :(",
         data: product,
       }),
+    );
+  }
+  //*   Post Product
+  else if (method === "Post") {
+    const body = await bodyParser(req);
+
+    res.writeHead(201, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        message: "Damn! you posted a product!! :')",
+        
+    }),
     );
   }
 };

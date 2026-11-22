@@ -78,7 +78,6 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
           }),
         );
     }
-    console.log(products[index]);
     
     products[index] = [{id: products[index].id, ...body}]
 
@@ -89,6 +88,33 @@ const productController = async (req: IncomingMessage, res: ServerResponse) => {
       JSON.stringify({
         message: "Yey! product successfully updated!! :(",
         data: products[index],
+      }),
+    );
+  }
+
+  //* DELETE product
+  else if(method === "DELETE" && id !== null){
+    const products = productService();
+
+    const index = products.findIndex((p: IProduct) => p.id === id);
+
+    if(index < 0){
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(
+          JSON.stringify({
+            message: "Sad! product not found!! :(",
+          }),
+        );
+    }
+    
+    products.splice(index, 1);
+
+    createProduct(products)
+
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(
+      JSON.stringify({
+        message: "Huh! you deleted a product!! :(",
       }),
     );
   }

@@ -5,6 +5,7 @@ import {
   type ServerResponse,
 } from "http";
 import routeHandler from "./routers/route";
+import config from "./config";
 
 const server: Server = createServer(
   (req: IncomingMessage, res: ServerResponse) => {
@@ -18,6 +19,6 @@ const server: Server = createServer(
   },
 );
 
-server.listen(4000, () => {
-  console.log(`Server is not sleeping...`);
+server.listen(config.port, () => {
+  console.log(`The Server is not sleeping at port: ${config.port}`);
 });

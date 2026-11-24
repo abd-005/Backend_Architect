@@ -6,7 +6,11 @@ const port = 4000;
 
 
 app.get("/", (req: Request, res: Response)=>{
-    res.send("Server is serving you root dish.");
+    res.status(200).json({
+        success: true,
+        message: "Server is serving you root dish.",
+        author: "Abdul Ahad"
+    })
 })
 
 

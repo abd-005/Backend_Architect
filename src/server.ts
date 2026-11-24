@@ -5,6 +5,7 @@ const app: Application = express();
 const port = 4000;
 
 
+// GET method
 app.get("/", (req: Request, res: Response)=>{
     res.status(200).json({
         success: true,
@@ -13,6 +14,8 @@ app.get("/", (req: Request, res: Response)=>{
     })
 })
 
+
+// POST method
 
 
 

@@ -16,7 +16,30 @@ app.use(express.urlencoded({ extended: true }));
 
 // Database Connection
 const pool = new Pool({ connectionString: config.DATABASE_URL });
-console.log(pool);
+
+// Create Table function
+const initDB = async () => {
+  try {
+    await pool.query(`
+            CREATE TABLE users(
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(255),
+            email VARCHAR(255) UNIQUE NOT NULL,
+            password VARCHAR(255) NOT NULL,
+            age INT,
+            is_active BOOL DEFAULT TRUE,
+
+            created_at TIMESTAMP DEFAULT NOW(),
+            updated_at TIMESTAMP DEFAULT NOW()
+            );
+            `);
+    console.log("DATABASE connected");
+  } catch (error) {
+    console.log(`>>>>>>>ERROR: ${error}`);
+  }
+};
+
+initDB();
 
 // GET method
 app.get("/", (req: Request, res: Response) => {

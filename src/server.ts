@@ -97,6 +97,7 @@ app.get("/api/v1/users", async (req: Request, res: Response) => {
   }
 });
 
+// UPDATE a single value api
 app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -114,11 +115,19 @@ app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
     `,
       [id, name ?? null, password ?? null, age ?? null, is_active ?? null],
     );
-    res.status(200).json({
-      success: true,
-      message: "Users updated successfully",
-      data: result.rows[0],
-    });
+
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: `User not found!`,
+      });
+    } else {
+      res.status(200).json({
+        success: true,
+        message: "Users updated successfully",
+        data: result.rows[0],
+      });
+    }
   } catch (error: any) {
     res.status(500).json({
       success: false,
@@ -128,18 +137,30 @@ app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/v1/users/:id', async (req: Request, res: Response) => {
+// DELETE a single value api
+app.delete("/api/v1/users/:id", async (req: Request, res: Response) => {
   try {
-     const {id} = req.params
+    const { id } = req.params;
 
-  const result = await pool.query(`
-    DELETE FROM users WHERE id = $1
-    `, [id])
+    const result = await pool.query(
+      `
+    DELETE FROM users WHERE id = $1 RETURNING *
+    `,
+      [id],
+    );
 
-    res.status(200).json({
-      success: true,
-      message: "Users deleted successfully",
-    });
+    if (result.rowCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: `User not found!`,
+      });
+    } else {
+      res.status(200).json({
+        success: true,
+        message: "Users deleted successfully",
+        data: result.rows[0],
+      });
+    }
   } catch (error: any) {
     res.status(500).json({
       success: false,
@@ -147,7 +168,7 @@ app.delete('/api/v1/users/:id', async (req: Request, res: Response) => {
       data: error,
     });
   }
-})
+});
 
 app.listen(port, () => {
   console.log(`Server is walking on ${port}`);

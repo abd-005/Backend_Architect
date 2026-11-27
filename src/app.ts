@@ -4,12 +4,16 @@ import express, {
   type Response,
 } from "express";
 import { pool } from "./db";
+import { userRoute } from "./modules/user.route";
 const app: Application = express();
 
 // Middleware
 app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
+
+    // GET All method 
+app.use("/api/v1/users", userRoute);
 
 
 // GET method
@@ -48,25 +52,6 @@ app.post("/api/v1/users", async (req: Request, res: Response) => {
   }
 });
 
-// GET All method
-app.get("/api/v1/users", async (req: Request, res: Response) => {
-  try {
-    const result = await pool.query(`
-    SELECT * FROM users
-    `);
-    res.status(200).json({
-      success: true,
-      message: "Users retrieved successfully",
-      data: result.rows,
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-      data: error,
-    });
-  }
-});
 
 // UPDATE a single value api
 app.put("/api/v1/users/:id", async (req: Request, res: Response) => {

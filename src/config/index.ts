@@ -11,4 +11,9 @@ const config = {
   DATABASE_URL: process.env.DATABASE_URL,
 };
 
+if (!config.DATABASE_URL && !config.DATABASE_URL_POOLED) {
+  throw new Error("--> Missing DATABASE_URL or DATABASE_URL_POOLED in .env");
+}
+
+
 export default config;

@@ -12,8 +12,10 @@ app.use(express.json());
 app.use(express.text());
 app.use(express.urlencoded({ extended: true }));
 
-    // GET All method 
-app.use("/api/v1/users", userRoute);
+    // GET All middleware 
+    app.use("/api/v1/users", userRoute);
+    // POST middleware
+    app.use("api/v1/users", userRoute);
 
 
 // GET method
@@ -24,34 +26,6 @@ app.get("/", (req: Request, res: Response) => {
     author: "Abdul Ahad",
   });
 });
-
-// POST method
-app.post("/api/v1/users", async (req: Request, res: Response) => {
-  try {
-    const { name, email, age, password } = req.body;
-
-    const result = await pool.query(
-      `
-        INSERT INTO users (name, email, password, age) 
-        VALUES ($1, $2, $3, $4) RETURNING *
-        `,
-      [name, email, password, age],
-    );
-
-    res.status(201).json({
-      success: true,
-      message: "You posted successfully",
-      data: result.rows[0],
-    });
-  } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message, // "Server is fall in live with an error!"
-      data: error,
-    });
-  }
-});
-
 
 // UPDATE a single value api
 app.put("/api/v1/users/:id", async (req: Request, res: Response) => {
